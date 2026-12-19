@@ -179,3 +179,10 @@ czy kolejność utworzenia. Synchronizacja z Supabase działa bez migracji.
 Podczas edycji kółko przewija karteczkę, dopóki jest w niej miejsce do przewinięcia.
 Tekst opisu i zadań zawija się do szerokości karteczki, także dla długich adresów.
 W checkliście Enter dodaje zadanie, Shift+Enter wstawia nowy wiersz.
+
+## Chowanie panelu narzędzi
+
+Przycisk „☰” w nagłówku lub skrót `Ctrl+\` (na macOS `Cmd+\`) chowa i pokazuje
+boczny panel narzędzi. Na szerszym ekranie przestrzeń robocza zajmuje wtedy całą
+szerokość, a wybór zapamiętuje się w przeglądarce (`iskra-tools-collapsed`).
+Na telefonie i wąskim oknie panel pozostaje wysuwaną szufladą, domyślnie zamkniętą.
