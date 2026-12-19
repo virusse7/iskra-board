@@ -62,3 +62,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,path:focus-visib
 #board{transform-origin:0 0}
 .floating button{min-width:44px;min-height:44px;padding:8px;font-size:20px}
 #zoomValue{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* Collapsible sidebar on wider screens; the main area takes the freed space. */
+@media(min-width:801px){
+  #toolsToggle{display:block;min-width:44px;padding:6px 10px;font-size:20px}
+  .tools-collapsed aside{display:none}
+  .tools-collapsed main{left:0}
+  .tools-collapsed .floating{left:50%;max-width:calc(100% - 40px)}
+}

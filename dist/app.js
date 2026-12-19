@@ -131,7 +131,15 @@ function setMode(value){
   applyMode();closeTools();
 }
 const toolMedia=window.matchMedia('(max-width:800px)');
-function refreshTools(){const open=document.body.classList.contains('tools-open');$('tools').inert=!!($('accessOverlay')&&!$('accessOverlay').hidden)||(toolMedia.matches&&!open);$('toolsToggle').setAttribute('aria-expanded',String(open))}
+// Wider screens: the sidebar can be collapsed and the choice is remembered. Narrow screens keep the closed-by-default drawer.
+let toolsCollapsed=false;try{toolsCollapsed=localStorage.getItem('iskra-tools-collapsed')==='1'}catch{}
+function refreshTools(){const open=toolMedia.matches?document.body.classList.contains('tools-open'):!toolsCollapsed;document.body.classList.toggle('tools-collapsed',toolsCollapsed);$('tools').inert=!!($('accessOverlay')&&!$('accessOverlay').hidden)||!open;$('toolsToggle').setAttribute('aria-expanded',String(open));$('toolsToggle').title=(open?'Schowaj':'Pokaż')+' narzędzia (Ctrl+\\)'}
+function toggleTools(){
+  if(toolMedia.matches)document.body.classList.toggle('tools-open');
+  else{toolsCollapsed=!toolsCollapsed;try{localStorage.setItem('iskra-tools-collapsed',toolsCollapsed?'1':'0')}catch{}}
+  if($('tools').contains(document.activeElement))$('toolsToggle').focus();
+  refreshTools();
+}
 function closeTools(){document.body.classList.remove('tools-open');refreshTools()}
 window.IskraTools={refresh:refreshTools};toolMedia.addEventListener('change',refreshTools);
 const viewport=$('viewport'),board=$('board');
@@ -143,7 +151,7 @@ const boardView=IskraViewport.mount({viewport,board,world:$('world'),getMode:()=
 viewport.addEventListener('boardadd',e=>add(e.detail.x,e.detail.y));
 $('add').onclick=()=>add();
 for(const name of ['move','connect','erase'])$(name).onclick=()=>setMode(name);
-$('toolsToggle').onclick=()=>{document.body.classList.toggle('tools-open');refreshTools()};
+$('toolsToggle').onclick=toggleTools;
 $('toolsBackdrop').onclick=closeTools;
 $('title').oninput=e=>{data.title=e.target.value;save()};
 palette.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===color?' active':'');b.style.background=c;b.setAttribute('aria-label','Kolor '+c);b.onclick=()=>{color=c;document.querySelectorAll('.swatch').forEach(el=>el.classList.toggle('active',el===b));if(selected){data.nodes.find(n=>n.id===selected).color=c;save();render()}};$('colors').append(b)});
@@ -159,6 +167,6 @@ $('import').onchange=async e=>{
   }catch{toast('Nieprawidłowy plik tablicy')}
   e.target.value='';
 };
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMode('move');closeTools()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMode('move');closeTools()}else if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.code==='Backslash'||e.key==='\\')){e.preventDefault();toggleTools()}});
 render();
 refreshTools();
